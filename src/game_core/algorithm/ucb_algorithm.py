@@ -1,6 +1,6 @@
 from collections import defaultdict
 from random import sample
-from typing import Union, Dict
+from typing import Dict, Union
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -67,5 +67,9 @@ class UpperConfidenceBound1Tuned(UpperConfidenceBound1):
         sample_mean = arm_record["reward"] / n
 
         variance_bound = arm_record["reward_squared"] / n - sample_mean**2
-        variance_bound += np.sqrt(2 * np.log(self.mab_problem.total_actions.total_actions) / n)
-        return np.sqrt(np.min([variance_bound, 1 / 4]) * np.log(self.mab_problem.total_actions) / n)
+        variance_bound += np.sqrt(
+            2 * np.log(self.mab_problem.total_actions.total_actions) / n
+        )
+        return np.sqrt(
+            np.min([variance_bound, 1 / 4]) * np.log(self.mab_problem.total_actions) / n
+        )

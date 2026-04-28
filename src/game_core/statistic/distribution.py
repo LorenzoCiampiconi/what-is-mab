@@ -1,8 +1,7 @@
 import abc
 
 import numpy as np
-from numpy.random import normal, binomial
-from numpy.random import beta
+from numpy.random import beta, binomial, normal
 from scipy import stats
 
 
@@ -73,14 +72,20 @@ class BernoulliDistribution(DistributionABC):
         self.rdstate = np.random.RandomState(seed) if seed is not None else None
 
     def reset_seed(self):
-        self.rdstate = np.random.RandomState(self._seed) if self._seed is not None else None
+        self.rdstate = (
+            np.random.RandomState(self._seed) if self._seed is not None else None
+        )
 
     @property
     def p(self):
         return self._p
 
     def sample(self) -> float:
-        return self.rdstate.binomial(1, self._p, 1)[0] if self.rdstate is not None else binomial(1, self._p, 1)[0]
+        return (
+            self.rdstate.binomial(1, self._p, 1)[0]
+            if self.rdstate is not None
+            else binomial(1, self._p, 1)[0]
+        )
 
     @property
     def expected_value(self) -> float:

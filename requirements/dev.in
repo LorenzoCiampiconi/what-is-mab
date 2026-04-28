@@ -1,0 +1,6 @@
+go-task-bin>=3.41.0
+mypy
+pytest
+pytest-cov
+ruff>=0.15.0
+uv>=0.2.27

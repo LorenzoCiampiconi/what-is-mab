@@ -50,7 +50,9 @@ class MABAlgorithm(metaclass=abc.ABCMeta):
         axs.set_xlim(0, max_plays)
         axs.set_xlabel("Time Steps", fontdict=dict(weight="bold"))
         axs.set_ylabel("Arm", fontdict=dict(weight="bold"))
-        axs.set_title("Number of plays per arm", loc="right", fontsize=10, fontweight="bold")
+        axs.set_title(
+            "Number of plays per arm", loc="right", fontsize=10, fontweight="bold"
+        )
         labels = []
         plays = []
         for arm in self.mab_problem.arms_ids:

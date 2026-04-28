@@ -1,14 +1,14 @@
-import logging
-from typing import Union, Tuple, Optional
-
 import io
-from PIL import Image
-import PySimpleGUI as sg
+import logging
+from typing import Optional, Tuple, Union
 
+import PySimpleGUI as sg
+from PIL import Image
+
+from game_core.configs.configs import color_list
 from game_core.gui import img_path
 from game_core.gui.base_gui import BaseGUIABC
 from game_core.statistic.mab import MABProblem
-from game_core.configs.configs import color_list
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,9 @@ class BarcelonaMabGUI(BaseGUIABC):
     binary_loss_label = "X"
     mapping = {0: binary_loss_label, 1: binary_win_label}
 
-    def __init__(self, *, configuration=None, max_length_col: Optional[int] = 14, **kwargs):
+    def __init__(
+        self, *, configuration=None, max_length_col: Optional[int] = 14, **kwargs
+    ):
         super().__init__(**kwargs)
         self.mab_problem: Union[None, MABProblem] = None
         self.instantiate_problem(configuration=configuration)
@@ -42,7 +44,9 @@ class BarcelonaMabGUI(BaseGUIABC):
         if configuration is not None:
             arms = dict()
             for id in configuration:
-                arms[id] = configuration[id]["dist_class"](configuration[id]["dist_params"])
+                arms[id] = configuration[id]["dist_class"](
+                    configuration[id]["dist_params"]
+                )
             self.mab_problem = MABProblem(arms)
         else:
             self.mab_problem = MABProblem()
@@ -64,7 +68,14 @@ class BarcelonaMabGUI(BaseGUIABC):
                     text_color=color_list[int(arm_id) - 1],
                 )
             ],
-            [sg.Button(f"arm_{arm_id}", size=self.arm_button_size, image_data=slot_img, button_color="#35674d")],
+            [
+                sg.Button(
+                    f"arm_{arm_id}",
+                    size=self.arm_button_size,
+                    image_data=slot_img,
+                    button_color="#35674d",
+                )
+            ],
             [
                 sg.Text(
                     "",
@@ -87,7 +98,10 @@ class BarcelonaMabGUI(BaseGUIABC):
 
     def get_play_layout(self):
         layout = [
-            [self._get_layout_col_by_arm_id(arm_id) for arm_id in self.mab_problem.arms_ids],
+            [
+                self._get_layout_col_by_arm_id(arm_id)
+                for arm_id in self.mab_problem.arms_ids
+            ],
             [sg.Button(BarcelonaMabGUI.open_simulation_event, size=(20, 1.3))],
         ]
 
@@ -103,8 +117,8 @@ class BarcelonaMabGUI(BaseGUIABC):
             if len(rewards) > self._max_length_col - 1:
                 shown_rewards = s_rewards[-self._max_length_col - 1 :]
                 collapsed_rewards = [
-                    f"... {sum(rewards[:-self._max_length_col - 1])}{self.binary_win_label}, "
-                    f"{len(rewards[:-self._max_length_col - 1]) - sum(rewards[:-self._max_length_col - 1])}{self.binary_loss_label} ..."
+                    f"... {sum(rewards[: -self._max_length_col - 1])}{self.binary_win_label}, "
+                    f"{len(rewards[: -self._max_length_col - 1]) - sum(rewards[: -self._max_length_col - 1])}{self.binary_loss_label} ..."
                 ]
                 s_rewards = collapsed_rewards + shown_rewards
 
@@ -114,13 +128,17 @@ class BarcelonaMabGUI(BaseGUIABC):
 
     def update_on_screen_mab_history(self, window):
         for arm_id in self.mab_problem.arms_ids:
-            arm_string_results = self._process_rewards_for_ui(self.mab_problem.rewards[arm_id])
+            arm_string_results = self._process_rewards_for_ui(
+                self.mab_problem.rewards[arm_id]
+            )
 
             window[f"arm_text{arm_id}"].update("\n".join(arm_string_results))
 
     def window_layout_post_process(self, window):
         for arm_id in self.mab_problem.arms_ids:
-            window[f"col_{arm_id}"].Widget.configure(borderwidth=2, relief=sg.RELIEF_SOLID)
+            window[f"col_{arm_id}"].Widget.configure(
+                borderwidth=2, relief=sg.RELIEF_SOLID
+            )
 
     def switch_mab_algorithm(self):
         logger.warning("Not Implemented feature")
@@ -140,7 +158,9 @@ class BarcelonaMABGUINewLayout(BarcelonaMabGUI):
     def _get_layout_col_by_arm_id(self, arm_id) -> sg.Column:
         slot_img = self.get_byte_64_image(self.slot_img_file, size=self.slot_img_size)
         coin_img = self.get_byte_64_image(self.coin_img, size=self.coin_outcome_size)
-        empty_pocket_img = self.get_byte_64_image(self.failure_img, size=self.fail_outcome_size)
+        empty_pocket_img = self.get_byte_64_image(
+            self.failure_img, size=self.fail_outcome_size
+        )
 
         arm_col = [
             [
@@ -151,9 +171,18 @@ class BarcelonaMABGUINewLayout(BarcelonaMabGUI):
                     text_color=color_list[int(arm_id) - 1],
                 )
             ],
-            [sg.Button(f"arm_{arm_id}", size=self.arm_button_size, image_data=slot_img, button_color="#35674d")],
             [
-                sg.Button(f"_empty", size=(1, 1), image_data=coin_img, button_color="#35674d"),
+                sg.Button(
+                    f"arm_{arm_id}",
+                    size=self.arm_button_size,
+                    image_data=slot_img,
+                    button_color="#35674d",
+                )
+            ],
+            [
+                sg.Button(
+                    "_empty", size=(1, 1), image_data=coin_img, button_color="#35674d"
+                ),
                 sg.Text(
                     "",
                     key=f"arm_text{arm_id}_success",
@@ -163,7 +192,12 @@ class BarcelonaMABGUINewLayout(BarcelonaMabGUI):
                 ),
             ],
             [
-                sg.Button(f"_empty", size=(1, 1), image_data=empty_pocket_img, button_color="#35674d"),
+                sg.Button(
+                    "_empty",
+                    size=(1, 1),
+                    image_data=empty_pocket_img,
+                    button_color="#35674d",
+                ),
                 sg.Text(
                     "",
                     key=f"arm_text{arm_id}_failure",

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Auto-format staged Python files before commit.
+# Install: git config core.hooksPath .githooks
+
+set -e
+
+# Get staged .py files (excluding deleted)
+STAGED=$(git diff --cached --name-only --diff-filter=d -- '*.py')
+
+if [ -z "$STAGED" ]; then
+    exit 0
+fi
+
+# Run ruff format + import sort (use task if available, fallback to ruff directly)
+if command -v task &> /dev/null; then
+    task format
+else
+    ruff format
+    ruff check --select I --fix
+fi
+
+# Re-stage any files that were reformatted
+echo "$STAGED" | xargs git add

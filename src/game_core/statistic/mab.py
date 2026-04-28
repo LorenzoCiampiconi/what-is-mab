@@ -1,13 +1,13 @@
 from collections import defaultdict
-from typing import Dict, Optional, Tuple, List
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
 from game_core.statistic.distribution import (
+    BernoulliDistribution,
     DistributionABC,
     GaussianDistribution,
     PositiveGaussianDistribution,
-    BernoulliDistribution,
 )
 
 
@@ -57,9 +57,6 @@ class MABProblem:
 
         return arms
 
-    def history_of_cumulative_reward(self):
-        return self._history_of_cumulative_reward
-
     def history_of_cumulative_reward_by_id(self):
         return self._history_of_cumulative_reward_by_id
 
@@ -69,9 +66,9 @@ class MABProblem:
 
     @property
     def regret_history(self):
-        return np.array(self.best_arm.get_cumulate_expected_value_for_steps(self.total_actions)) - np.array(
-            self._history_of_expected_cumulative_reward
-        )
+        return np.array(
+            self.best_arm.get_cumulate_expected_value_for_steps(self.total_actions)
+        ) - np.array(self._history_of_expected_cumulative_reward)
 
     @property
     def regret(self):
@@ -96,9 +93,13 @@ class MABProblem:
             self.record[arm_id]["reward_squared"] += reward**2
             self._history_of_play.append(arm_id)
             self._history_of_cumulative_reward.append(self._cumulative_reward)
-            self._history_of_expected_cumulative_reward.append(self._cumulative_expected_reward)
+            self._history_of_expected_cumulative_reward.append(
+                self._cumulative_expected_reward
+            )
             for arm in self.arms_ids:
-                self._history_of_cumulative_reward_by_id[arm].append(self.record[arm]["reward"])
+                self._history_of_cumulative_reward_by_id[arm].append(
+                    self.record[arm]["reward"]
+                )
             print(self._history_of_cumulative_reward_by_id.items())
 
         return reward

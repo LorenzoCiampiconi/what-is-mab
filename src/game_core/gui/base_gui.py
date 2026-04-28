@@ -1,11 +1,11 @@
 import abc
+import io
 import logging
 from pathlib import Path
-from typing import Union, Tuple
+from typing import Tuple, Union
 
-import io
-from PIL import Image
 import PySimpleGUI as sg
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +49,7 @@ class BaseGUIABC(metaclass=abc.ABCMeta):
         pass
 
     @abc.abstractmethod
-    def get_play_layout(self):
-        ...
+    def get_play_layout(self): ...
 
     @abc.abstractmethod
     def event_loop_stem(self, event, window):
@@ -108,7 +107,9 @@ class BaseGUIABC(metaclass=abc.ABCMeta):
         window = self.get_menu_window()
         while True:
             event, values = window.read()
-            if event == sg.WIN_CLOSED or event == "Cancel":  # if user closes window or clicks cancel
+            if (
+                event == sg.WIN_CLOSED or event == "Cancel"
+            ):  # if user closes window or clicks cancel
                 break
 
             elif event == BaseGUIABC.play_event:
@@ -137,7 +138,9 @@ class BaseGUIABC(metaclass=abc.ABCMeta):
 
         while True:
             event, values = window.read(timeout=self.timeout)
-            if event == sg.WIN_CLOSED or event == "Cancel":  # if user closes window or clicks cancel
+            if (
+                event == sg.WIN_CLOSED or event == "Cancel"
+            ):  # if user closes window or clicks cancel
                 break
 
             self.event_loop_stem(event, window)

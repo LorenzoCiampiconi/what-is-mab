@@ -1,19 +1,45 @@
-[tool.black]
-line-length = 120
-target-version = ["py37"]
-exclude = '''
-/(
-    \.eggs
-  | \.git
-  | \.mypy_cache
-  | \.venv
-  | venv
-  | _venv
-  | \.idea
-  | _build
-  | buck-out
-  | build
-  | dist
-  | data
-)/
-'''
+[project]
+name = "what-is-mab"
+description = "A Python application to narrate and visualize Multi-Armed Bandit algorithms"
+authors = [
+    {name = "Lorenzo Ciampiconi"},
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
+dynamic = ["version", "dependencies", "optional-dependencies"]
+
+[tool.setuptools.dynamic.dependencies]
+file = ['requirements/base.in']
+
+[tool.setuptools.dynamic.optional-dependencies]
+dev = {file = ['requirements/dev.in']}
+
+[build-system]
+requires = ["setuptools>=68.0", "setuptools_scm[toml]>=7.1"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+version_scheme = "no-guess-dev"
+
+[tool.ruff]
+src = ["src"]
+lint.ignore = ["TRY003", "EM101", "EM102", "F401", "F405", "I001", "E402"]
+
+[[tool.mypy.overrides]]
+module = [
+    "numpy.*",
+    "matplotlib.*",
+    "PySimpleGUI",
+    "scipy.*",
+    "seaborn",
+    "PIL",
+    "PIL.*",
+]
+ignore_missing_imports = true

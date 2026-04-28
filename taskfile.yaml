@@ -1,0 +1,52 @@
+version: '3'
+
+tasks:
+  deps-compile-base:
+    sources:
+      - requirements/base.in
+    generates:
+      - requirements/base.txt
+    cmds:
+      - uv pip compile pyproject.toml -o requirements/base.txt --quiet
+  deps-compile-extra:
+    deps: [deps-compile-base]
+    sources:
+      - requirements/*.in
+    generates:
+      - requirements/*.txt
+      - exclude: requirements/base.txt
+    cmds:
+      - for: ['dev']
+        cmd: uv pip compile pyproject.toml --extra {{ .ITEM }} -o requirements/{{ .ITEM }}.txt --quiet
+  deps-compile-all:
+    deps: [deps-compile-extra]
+
+  deps-upgrade-all:
+    sources:
+      - requirements/*.in
+    generates:
+      - requirements/*.txt
+    cmds:
+      - uv pip compile pyproject.toml --upgrade -o requirements/base.txt --quiet
+      - for: ['dev']
+        cmd: uv pip compile pyproject.toml --extra {{ .ITEM }} -o requirements/{{ .ITEM }}.txt --quiet --upgrade
+
+  deps-sync:
+    deps: [deps-compile-all]
+    cmds:
+      - uv pip sync requirements/dev.txt
+      - uv pip install -e . --no-deps
+
+  format:
+    cmds:
+      - ruff format
+      - ruff check --select I --fix
+  check:
+    cmds:
+      - ruff check src/
+      - mypy src/
+
+  test:
+    cmds:
+      - pytest -q test/ --cov=src --cov-report=term-missing --cov-report=html:htmlcov
+      - rm -f .coverage
